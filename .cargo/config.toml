@@ -1,0 +1,4 @@
+# Link the C runtime statically so the exe runs without the VC++ redistributable,
+# and resolve the exe's own DLL imports from System32 only (blocks DLL planting).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static", "-C", "link-arg=/DEPENDENTLOADFLAG:0x800"]
