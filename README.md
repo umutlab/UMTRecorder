@@ -4,6 +4,15 @@ A very light screen recorder for Windows, written in Rust. **[Türkçe](README.t
 
 Open it, say what you are recording, press Record. It picks the resolution, frame rate and bitrate for your computer.
 
+**[Download UMTRecorder.exe](https://github.com/umutlab/UMTRecorder/releases/latest/download/UMTRecorder.exe)** · [All releases](https://github.com/umutlab/UMTRecorder/releases)
+
+The program is not signed, so Windows may warn about an unknown publisher the first time.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en-dark.png">
+  <img alt="UMT Recorder: choosing what to record, and the recording page with source, sound, microphone and the Record button" src="assets/screenshots/en-light.png">
+</picture>
+
 | | Game | Normal | General |
 |---|---|---|---|
 | For | games | lessons, demos, meetings | everything else |

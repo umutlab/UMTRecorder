@@ -4,6 +4,15 @@ Windows için Rust ile yazılmış, çok hafif bir ekran kaydedici. **[English](
 
 Programı açın, ne kaydedeceğinizi seçin, Kaydet'e basın. Çözünürlüğü, FPS'i ve kaliteyi bilgisayarınıza göre kendisi ayarlar.
 
+**[UMTRecorder.exe dosyasını indir](https://github.com/umutlab/UMTRecorder/releases/latest/download/UMTRecorder.exe)** · [Tüm sürümler](https://github.com/umutlab/UMTRecorder/releases)
+
+Program imzalı değildir; Windows ilk açılışta "bilinmeyen yayımcı" uyarısı gösterebilir.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/tr-dark.png">
+  <img alt="UMT Recorder: ne kaydedileceğini seçme ekranı ve kaynak, ses, mikrofon ve Kaydet düğmesinin olduğu kayıt sayfası" src="assets/screenshots/tr-light.png">
+</picture>
+
 | | Oyun | Normal | Genel |
 |---|---|---|---|
 | Ne için | oyunlar | ders, tanıtım, toplantı | geri kalan her şey |
