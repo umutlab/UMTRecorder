@@ -4,9 +4,9 @@ Windows için Rust ile yazılmış, çok hafif bir ekran kaydedici. **[English](
 
 Programı açın, ne kaydedeceğinizi seçin, Kaydet'e basın. Çözünürlüğü, FPS'i ve kaliteyi bilgisayarınıza göre kendisi ayarlar.
 
-**[UMTRecorder.exe dosyasını indir](https://github.com/umutlab/UMTRecorder/releases/latest/download/UMTRecorder.exe)** · [Tüm sürümler](https://github.com/umutlab/UMTRecorder/releases)
+**[Kurulum programını indir](https://github.com/umutlab/UMTRecorder/releases/latest/download/UMTRecorder-Setup.exe)** · [Taşınabilir exe](https://github.com/umutlab/UMTRecorder/releases/latest/download/UMTRecorder.exe) · [Tüm sürümler](https://github.com/umutlab/UMTRecorder/releases)
 
-Program imzalı değildir; Windows ilk açılışta "bilinmeyen yayımcı" uyarısı gösterebilir.
+Kurulum programı ve uygulama imzalı değildir; Windows ilk açılışta "bilinmeyen yayımcı" uyarısı gösterebilir.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/tr-dark.png">
@@ -25,7 +25,7 @@ Her modda başka bir ekranı, tek bir pencereyi veya fareyle çizdiğiniz bir b�
 
 ## Özellikler
 
-- Tek küçük exe. Kurulum ve yönetici izni gerekmez.
+- Yalnızca sizin hesabınıza kurulur, yönetici izni istemez. Taşınabilir exe kurulmadan çalışır.
 - MP4 (H.264 + AAC). Mümkünse sıkıştırmayı ekran kartı yapar.
 - Tam renk: H.264 rengi yarı çözünürlükte saklar; simgeler ve küçük yazılar bu yüzden bulanıklaşır. Donanım kodlayıcısı varsa yaklaşık 1920×1080'e kadar ekranlar 60 FPS'e kadar iki kat boyutta (3840×2160) kaydedilir ve her piksel kendi rengini korur. 60 FPS'in üstünde veya daha büyük ekranlarda boyut aynı kalır, bir süzgeç bulanıklığı azaltır.
 - Bilgisayar yetişemezse FPS'i kendisi düşürür.
@@ -37,7 +37,7 @@ Her modda başka bir ekranı, tek bir pencereyi veya fareyle çizdiğiniz bir b�
 
 ## Gizlilik
 
-UMT Recorder'da ağ kodu yoktur, veri toplamaz ve göndermez. Kayıtlar `Videolar\UMTRecorder` klasörüne veya seçtiğiniz klasöre gider. Bunun dışında yalnızca ayarlarınızı tutan `%APPDATA%\UMTRecorder\config.txt` dosyasını yazar. Mikrofon açıkken pencerede kırmızı bir uyarı görünür; kayıt başlarken ekrandaki bir not da bunu söyler. Bu not videoya girmez.
+UMT Recorder'da ağ kodu yoktur, veri toplamaz ve göndermez. Kayıtlar `Videolar\UMTRecorder` klasörüne veya seçtiğiniz klasöre gider. Bunun dışında yalnızca ayarlarınızı tutan `%APPDATA%\UMTRecorder\config.txt` dosyasını yazar. Program kaldırılınca ikisi de silinmez. Mikrofon açıkken pencerede kırmızı bir uyarı görünür; kayıt başlarken ekrandaki bir not da bunu söyler. Bu not videoya girmez.
 
 ## Ne kadar hafif?
 
@@ -65,6 +65,14 @@ cargo build --release
 ```
 
 Program `target\release\UMTRecorder.exe` dosyasıdır.
+
+Kurulum programını derlemek için [Inno Setup](https://jrsoftware.org/isinfo.php) 6.6 veya üstünü kurun, ardından:
+
+```
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss
+```
+
+Sonuç `target\release\UMTRecorder-Setup.exe` dosyasıdır. Inno Setup yalnızca sizin hesabınıza kurulduysa `ISCC.exe`, `%LOCALAPPDATA%\Programs\Inno Setup 6` klasöründedir.
 
 Motoru arayüz olmadan denemek için kısa bir kayıt yapıp dosyayı geri okuyabilirsiniz:
 

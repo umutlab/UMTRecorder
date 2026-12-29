@@ -4,9 +4,9 @@ A very light screen recorder for Windows, written in Rust. **[Türkçe](README.t
 
 Open it, say what you are recording, press Record. It picks the resolution, frame rate and bitrate for your computer.
 
-**[Download UMTRecorder.exe](https://github.com/umutlab/UMTRecorder/releases/latest/download/UMTRecorder.exe)** · [All releases](https://github.com/umutlab/UMTRecorder/releases)
+**[Download the installer](https://github.com/umutlab/UMTRecorder/releases/latest/download/UMTRecorder-Setup.exe)** · [Portable exe](https://github.com/umutlab/UMTRecorder/releases/latest/download/UMTRecorder.exe) · [All releases](https://github.com/umutlab/UMTRecorder/releases)
 
-The program is not signed, so Windows may warn about an unknown publisher the first time.
+The installer and the program are not signed, so Windows may warn about an unknown publisher the first time.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/en-dark.png">
@@ -25,7 +25,7 @@ Every mode can also record another screen, a single window or a region you draw.
 
 ## Features
 
-- One small exe. Nothing to install, no administrator rights.
+- Installs for your account only, without administrator rights. The portable exe runs without installing.
 - MP4 (H.264 + AAC), encoded on the graphics card when possible.
 - Full colour: H.264 stores colour at half the resolution, which smears icons and small text. With a hardware encoder, screens up to about 1920×1080 at up to 60 FPS are therefore saved at twice the size (3840×2160), so every pixel keeps its own colour. Above 60 FPS or on larger screens the size stays the same and a filter reduces the smearing.
 - Lowers the frame rate by itself if the computer cannot keep up.
@@ -37,7 +37,7 @@ Every mode can also record another screen, a single window or a region you draw.
 
 ## Privacy
 
-UMT Recorder has no network code, collects nothing and sends nothing. Recordings go to `Videos\UMTRecorder`, or the folder you choose. The only other file it writes is `%APPDATA%\UMTRecorder\config.txt` with your settings. The window shows in red when the microphone is on, and a note on the screen says so when a recording starts. The note is not in the video.
+UMT Recorder has no network code, collects nothing and sends nothing. Recordings go to `Videos\UMTRecorder`, or the folder you choose. The only other file it writes is `%APPDATA%\UMTRecorder\config.txt` with your settings. Uninstalling keeps both. The window shows in red when the microphone is on, and a note on the screen says so when a recording starts. The note is not in the video.
 
 ## How light is it?
 
@@ -65,6 +65,14 @@ cargo build --release
 ```
 
 The program is `target\release\UMTRecorder.exe`.
+
+To build the installer, install [Inno Setup](https://jrsoftware.org/isinfo.php) 6.6 or later, then:
+
+```
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss
+```
+
+It is written to `target\release\UMTRecorder-Setup.exe`. If Inno Setup was installed for your account only, `ISCC.exe` is in `%LOCALAPPDATA%\Programs\Inno Setup 6`.
 
 To check the engine without the interface, make a short recording and read it back:
 

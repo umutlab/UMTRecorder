@@ -115,7 +115,7 @@ impl Source {
     fn resolve(&self) -> Option<(Target, Option<Rect>)> {
         match self {
             Self::Automatic => system::foreground_monitor().map(|m| (m.target(), None)),
-            Self::Monitor(m) => Some((m.target(), None)),
+            Self::Monitor(m) => system::monitor_of(m.target()).map(|m| (m.target(), None)),
             Self::Window(w) => w.still_there().then_some((Target::Window(w.handle), None)),
             // After a change of resolution the same place shows something else.
             Self::Region(m, r) => system::monitor_of(m.target())
@@ -128,7 +128,7 @@ impl Source {
         match (self, other) {
             (Self::Automatic, Self::Automatic) => true,
             (Self::Monitor(a), Self::Monitor(b)) => a.handle == b.handle,
-            (Self::Window(a), Self::Window(b)) => a.handle == b.handle,
+            (Self::Window(a), Self::Window(b)) => (a.handle, a.process) == (b.handle, b.process),
             (Self::Region(a, x), Self::Region(b, y)) => a.handle == b.handle && x == y,
             _ => false,
         }

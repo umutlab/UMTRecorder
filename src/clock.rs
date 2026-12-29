@@ -73,10 +73,6 @@ impl Pacer {
         Self { base: 0, index: 0, fps: fps.max(1) }
     }
 
-    pub fn fps(&self) -> u32 {
-        self.fps
-    }
-
     /// Video time of the next frame. Computed from the index so that 1/60 s
     /// does not accumulate rounding errors.
     pub fn next(&self) -> i64 {

@@ -120,7 +120,7 @@ pub fn foreground_monitor() -> Option<Monitor> {
 #[derive(Clone, Debug)]
 pub struct Window {
     pub handle: isize,
-    process: u32,
+    pub process: u32,
     pub title: String,
 }
 

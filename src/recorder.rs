@@ -348,8 +348,9 @@ impl Job {
 
         *lock(&self.timeline) = Some(Timeline::new(now()));
         (self.notify)(Event::Started(plan));
-        let mut session = Session { job: self, capture, encoder, converter, audio, plan };
-        let ended_by = session.run(first, path).err();
+        let pacer = Pacer::new(plan.fps);
+        let mut session = Session { job: self, capture, encoder, converter, audio, pacer };
+        let ended_by = session.run(first, path, plan.fps).err();
         let finished = session.finish();
         // The timeline stops so that `elapsed` does not run on.
         if let Some(t) = lock(&self.timeline).as_mut() {
@@ -403,17 +404,16 @@ struct Session<'a> {
     encoder: Encoder,
     converter: Converter,
     audio: Option<AudioThreads>,
-    plan: VideoPlan,
+    pacer: Pacer,
 }
 
 impl Session<'_> {
     /// Records until stopped. An error means the recording had to end early.
-    fn run(&mut self, first: Frame, path: &Path) -> Result<(), Error> {
+    fn run(&mut self, first: Frame, path: &Path, fps: u32) -> Result<(), Error> {
         let timer = Timer::new();
         let size_limit = output::size_limit(&self.job.request.folder);
         let mut frame = first;
-        let mut pacer = Pacer::new(self.plan.fps);
-        let mut throttle = Throttle::new(self.plan.fps);
+        let mut throttle = Throttle::new(fps);
         let mut last_check = Instant::now();
 
         while !self.job.stop.load(Ordering::Relaxed) {
@@ -431,11 +431,11 @@ impl Session<'_> {
                     return Err(Error::DiskFull);
                 }
             }
-            let Some(elapsed) = self.elapsed(pacer.next()) else {
+            let Some(elapsed) = self.elapsed() else {
                 timer.sleep(20 * MILLISECOND);
                 continue;
             };
-            let wait = pacer.next() - elapsed;
+            let wait = self.pacer.next() - elapsed;
             if wait > 0 {
                 timer.sleep(wait);
                 continue;
@@ -446,10 +446,10 @@ impl Session<'_> {
             }
             // Without a new picture the last one is written again: a constant
             // frame rate keeps video editors happy.
-            let encoded = self.write_frame(&frame, &pacer)?;
-            let missed = pacer.advance(elapsed) + u32::from(!encoded);
+            let encoded = self.write_frame(&frame)?;
+            let missed = self.pacer.advance(elapsed) + u32::from(!encoded);
             if let Some(fps) = throttle.report(encoded.into(), missed) {
-                pacer.set_fps(fps);
+                self.pacer.set_fps(fps);
                 (self.job.notify)(Event::FpsLowered(fps));
             }
             self.write_audio(elapsed - AUDIO_DELAY)?;
@@ -458,14 +458,14 @@ impl Session<'_> {
     }
 
     /// Video length so far, or `None` while paused.
-    fn elapsed(&self, next: i64) -> Option<i64> {
+    fn elapsed(&self) -> Option<i64> {
         let mut guard = lock(&self.job.timeline);
         let t = guard.as_mut()?;
         if t.is_paused() {
             return None;
         }
         let at = now();
-        let gap = t.elapsed(at) - next;
+        let gap = t.elapsed(at) - self.pacer.next();
         if gap > SLEEP_GAP {
             t.pause(at - gap);
             t.resume(at);
@@ -474,7 +474,7 @@ impl Session<'_> {
     }
 
     /// Returns false when the encoder is too far behind to take the picture.
-    fn write_frame(&mut self, frame: &Frame, pacer: &Pacer) -> Result<bool, Error> {
+    fn write_frame(&mut self, frame: &Frame) -> Result<bool, Error> {
         let Some(picture) = self.encoder.picture().map_err(Error::Encoder)? else {
             return Ok(false);
         };
@@ -491,7 +491,7 @@ impl Session<'_> {
             .convert(&texture, trim(area), &picture.texture, picture.slice)
             .map_err(Error::Capture)?;
         self.encoder
-            .write_video(picture, pacer.next(), pacer.frame_len())
+            .write_video(picture, self.pacer.next(), self.pacer.frame_len())
             .map_err(Error::Encoder)?;
         Ok(true)
     }
@@ -506,7 +506,10 @@ impl Session<'_> {
     }
 
     fn finish(self) -> windows::core::Result<()> {
-        let end = lock(&self.job.timeline).as_ref().map_or(0, |t| t.elapsed(now()));
+        let elapsed = lock(&self.job.timeline).as_ref().map_or(0, |t| t.elapsed(now()));
+        // The computer may just have woken up: without the limit, the time asleep
+        // would be written as hours of silence, all of it held in memory.
+        let end = elapsed.min(self.pacer.next());
         if self.audio.is_some() {
             // Let the last sounds arrive.
             thread::sleep(Duration::from_millis(60));
